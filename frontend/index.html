@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechCorp AI Assistant Financier</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Source+Serif+4:wght@500;600&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('techcorp-theme');
+      var dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+    })();
+  </script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-title">TechCorp</span>
+          <span class="logo-subtitle">Assistant financier</span>
+        </div>
+      </div>
+
+      <button class="btn-new-chat" id="btnNewChat" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Nouvelle conversation
+      </button>
+
+      <div class="sidebar-section">
+        <h3>Suggestions</h3>
+        <ul class="suggestions" id="suggestions">
+          <li data-prompt="Explique-moi les ratios financiers clés d'un bilan.">Ratios financiers clés</li>
+          <li data-prompt="Qu'est-ce qu'un ETF et comment fonctionne-t-il ?">Comprendre les ETF</li>
+          <li data-prompt="Analyse les risques d'un portefeuille diversifié actions/obligations.">Risques de portefeuille</li>
+          <li data-prompt="Quelle est la différence entre CAPEX et OPEX ?">CAPEX vs OPEX</li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status" id="serverStatus">
+          <span class="status-dot"></span>
+          <span class="status-text">Vérification...</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="chat-area">
+      <header class="chat-header">
+        <div class="chat-header-info">
+          <h1>Assistant financier</h1>
+          <p>Analyse, conseil et questions sur les marchés</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn-settings" id="btnSettings" type="button" title="Paramètres" aria-label="Paramètres">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="messages" id="messages">
+        <div class="welcome" id="welcome">
+          <h2>Bienvenue</h2>
+          <p>Posez une question sur la finance, les investissements, la budgétisation ou les marchés. Utilisez les suggestions à gauche pour commencer.</p>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <form class="input-form" id="chatForm">
+          <div class="input-wrapper">
+            <textarea
+              id="userInput"
+              placeholder="Posez votre question financière..."
+              rows="1"
+              autofocus
+            ></textarea>
+            <button class="btn-send" id="btnSend" type="submit" disabled title="Envoyer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+          <p class="input-hint">Entrée pour envoyer · Maj+Entrée pour nouvelle ligne</p>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="settings-modal" id="settingsModal">
+    <form method="dialog" class="settings-content" id="settingsForm">
+      <div class="settings-header">
+        <h2>Paramètres</h2>
+        <button class="btn-close" type="button" id="btnCloseSettings" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-group">
+          <span class="settings-label">Apparence</span>
+          <div class="theme-toggle" role="group" aria-label="Thème">
+            <button type="button" class="theme-option" data-theme="light" id="themeLight">Clair</button>
+            <button type="button" class="theme-option" data-theme="dark" id="themeDark">Sombre</button>
+          </div>
+        </div>
+
+        <label for="apiUrl">URL du serveur Ollama</label>
+        <input type="url" id="apiUrl" value="http://localhost:11434" placeholder="http://localhost:11434">
+
+        <label for="modelName">Nom du modèle</label>
+        <input type="text" id="modelName" value="phi3.5" placeholder="phi3.5">
+
+        <div class="range-field">
+          <div class="range-header">
+            <label for="temperature">Température</label>
+            <span class="range-value" id="tempValue">0.7</span>
+          </div>
+          <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7">
+          <div class="range-hints">
+            <span>Précis</span>
+            <span>Créatif</span>
+          </div>
+        </div>
+      </div>
+      <div class="settings-footer">
+        <button class="btn-secondary" type="button" id="btnTestConnection">Tester la connexion</button>
+        <button class="btn-primary" type="submit">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/ollama-client.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
